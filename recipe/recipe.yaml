@@ -467,6 +467,7 @@ about:
   license_file: LICENSE
 
 extra:
+  feedstock-name: llama.cpp
   recipe-maintainers:
     - traversaro
     - jjerphan
