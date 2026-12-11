@@ -25,6 +25,6 @@ mkl:
 openssl:
 - '3.5'
 shaderc:
-- '2026.4'
+- '2026.5'
 target_platform:
 - win-64
