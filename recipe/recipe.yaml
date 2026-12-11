@@ -56,6 +56,8 @@ outputs:
             - cuda-version ${{ cuda_compiler_version }}.*
             - cuda-cudart-dev
             - libcublas-dev
+            # nvml.h header; libnvidia-ml is dlopen-ed at runtime (ggml-cuda.cu)
+            - cuda-nvml-dev
         - if: (not osx) and (cuda_compiler_version == "None") and (blas_impl == "mkl")
           then:
             - blas-devel * *_${{ blas_impl }}
@@ -275,6 +277,9 @@ outputs:
         - if: cuda_compiler_version != "None"
           then:
             - ${{ compiler('cuda') }}
+        - if: cuda_compiler_version != "None" and linux and aarch64
+          then:
+            - arm-variant * ${{ arm_variant_type }}
       run:
         - if: cuda_compiler_version != "None"
           then:
@@ -335,12 +340,18 @@ outputs:
             then:
               - cmake -S test-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
               - cmake --build build
-              - ./build/test-cmake
+              # CUDA builds link libcuda.so.1, which comes with the driver and is absent on CI
+              - if: cuda_compiler_version == "None"
+                then:
+                  - ./build/test-cmake
           - if: win
             then:
               - cmake -S test-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
               - cmake --build build
-              - build\test-cmake.exe
+              # CUDA builds link nvcuda.dll, which comes with the driver and is absent on CI
+              - if: cuda_compiler_version == "None"
+                then:
+                  - build\test-cmake.exe
         files:
           recipe:
             - test-cmake/
@@ -384,6 +395,9 @@ outputs:
         - if: cuda_compiler_version != "None"
           then:
             - ${{ compiler('cuda') }}
+        - if: cuda_compiler_version != "None" and linux and aarch64
+          then:
+            - arm-variant * ${{ arm_variant_type }}
       run:
         - ${{ pin_subpackage('libllama', exact=True) }}
     tests:
