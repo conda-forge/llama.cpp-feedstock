@@ -29,7 +29,7 @@ libcurl:
 mkl:
 - '2026'
 shaderc:
-- '2026.4'
+- '2026.5'
 target_platform:
 - linux-64
 zip_keys:

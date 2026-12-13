@@ -29,7 +29,7 @@ docker_image:
 libcurl:
 - '8'
 shaderc:
-- '2026.4'
+- '2026.5'
 target_platform:
 - linux-aarch64
 zip_keys:
