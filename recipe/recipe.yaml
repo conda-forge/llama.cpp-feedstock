@@ -88,8 +88,10 @@ build:
         {%- if build_platform != target_platform %}
         # Vulkan support requires host compilers to be set in cross-compilation, see
         # https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26
-        ${{ cmake_args("HOST_C_COMPILER=$CC_FOR_BUILD") }}
-        ${{ cmake_args("HOST_CXX_COMPILER=$CXX_FOR_BUILD") }}
+        # CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare
+        # name into a path relative to the working directory, so pass full paths
+        ${{ cmake_args("HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)") }}
+        ${{ cmake_args("HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)") }}
         {%- endif %}
 
         {%- if cuda_compiler_version | default("None") != "None" %}
