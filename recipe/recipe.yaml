@@ -1,7 +1,7 @@
 context:
   name: llama.cpp
   version: "13209"
-  build: 0
+  build: 1
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type if (linux and aarch64) else "None" }}
 
@@ -88,8 +88,10 @@ build:
         {%- if build_platform != target_platform %}
         # Vulkan support requires host compilers to be set in cross-compilation, see
         # https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26
-        ${{ cmake_args("HOST_C_COMPILER=$CC_FOR_BUILD") }}
-        ${{ cmake_args("HOST_CXX_COMPILER=$CXX_FOR_BUILD") }}
+        # CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare
+        # name into a path relative to the working directory, so pass full paths
+        ${{ cmake_args("HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)") }}
+        ${{ cmake_args("HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)") }}
         {%- endif %}
 
         {%- if cuda_compiler_version | default("None") != "None" %}
@@ -312,8 +314,8 @@ tests:
             then:
               - check_file "$PREFIX/lib/libggml-cuda${SHLIB_EXT}" "libggml-cuda${SHLIB_EXT}"
 
-        # Packaged everywhere but for CUDA builds and on linux_aarch64
-          - if: (not (linux and aarch64)) and (cuda_compiler_version == "None")
+        # Packaged everywhere but for CUDA builds and on non-x86_64 linux
+          - if: (x86_64 or not linux) and (cuda_compiler_version == "None")
             then:
               - check_file "$PREFIX/lib/libggml-blas${SHLIB_EXT}" "libggml-blas${SHLIB_EXT}"
 
