@@ -332,6 +332,16 @@ tests:
           - echo "Checking pkg-config file..."
           - check_file "$PREFIX/lib/pkgconfig/llama.pc" "llama.pc"
 
+  # Run a tiny model, also in emulation, to catch builds that crash in the CPU kernels
+  - if: unix and (cuda_compiler_version == "None")
+    then:
+      - script:
+          - curl -fL --retry 3 -o stories260K.gguf https://huggingface.co/ggml-org/models-moved/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories260K.gguf
+          - llama-simple -m stories260K.gguf -ngl 0 -n 16 "Once upon a time"
+        requirements:
+          run:
+            - curl
+
   - if: (build_platform == target_platform) and (cuda_compiler_version == "None")
     then:
       - script:
