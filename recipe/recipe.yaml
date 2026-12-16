@@ -1,7 +1,7 @@
 context:
   name: llama.cpp
   version: "13209"
-  build: 1
+  build: 2
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type if (linux and aarch64) else "None" }}
 
@@ -77,6 +77,15 @@ build:
         {%- if osx and x86_64 %}
         ${{ ggml_args("METAL=OFF") }}
         ${{ ggml_args("ACCELERATE=ON") }}
+        {%- endif %}
+
+        {%- if target_platform == "linux-riscv64" %}
+        # These default to ON and would require more than the rv64gc baseline
+        ${{ ggml_args("RVV=OFF") }}
+        ${{ ggml_args("RV_ZFH=OFF") }}
+        ${{ ggml_args("RV_ZVFH=OFF") }}
+        ${{ ggml_args("RV_ZICBOP=OFF") }}
+        ${{ ggml_args("RV_ZIHINTPAUSE=OFF") }}
         {%- endif %}
 
         # Vulkan is only useful on Linux, as on macOS
