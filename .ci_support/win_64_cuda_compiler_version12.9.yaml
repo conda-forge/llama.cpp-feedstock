@@ -24,6 +24,8 @@ libcurl:
 - '8'
 mkl:
 - '2026'
+openssl:
+- '3.5'
 shaderc:
 - '2026.5'
 target_platform:
