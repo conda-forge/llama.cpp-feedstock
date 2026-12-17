@@ -1,7 +1,7 @@
 context:
   name: llama.cpp
   version: "13209"
-  build: 2
+  build: 3
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type if (linux and aarch64) else "None" }}
 
@@ -195,6 +195,7 @@ requirements:
     - pkgconfig
   host:
     - libcurl
+    - openssl
     - if: linux or win
       then:
         - libvulkan-headers
