@@ -1,6 +1,6 @@
 context:
   name: llama.cpp
-  version: "13636"
+  version: "13721"
   build: 0
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type if (linux and aarch64) else "None" }}
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://github.com/ggml-org/${{ name }}/archive/b${{ version ~ "" | split(".") | list | last }}.tar.gz
-  sha256: 7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3
+  sha256: 9e90a833fc0f54b0fa29fd51b6589048c8566c303c1bc4f559c4147dc101a482
   patches:
     - if: linux
       then:
